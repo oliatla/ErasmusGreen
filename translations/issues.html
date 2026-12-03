@@ -34,6 +34,9 @@
   .problem { font-size: .9rem; }
   .fix { font-size: .88rem; color: var(--green); margin-top: .25rem; }
   .fix::before { content: '→ '; font-weight: 700; }
+  .tag.note { background: #fff1d6; color: #8a5a00; }
+  .who { font-size: .78rem; color: var(--text-muted); margin-top: .3rem; display: flex; align-items: center; gap: .35rem; }
+  .who img { width: 18px; height: 12px; border-radius: 2px; }
   @media (max-width: 640px) { .issue { grid-template-columns: 1fr; } .tag { justify-self: start; } }
 </style>
 </head>
@@ -65,6 +68,7 @@
       <li><b>Authors:</b> please fix them in your Word document. The website reads the document again and the change appears in every language.</li>
       <li><b>Translators:</b> the translations follow the English as it is written now. When a sentence here is fixed, it shows up again as “not translated” in your language — check it then.</li>
       <li>Each problem names the text it is about (<code>t…</code> is the text’s id) and suggests a fix. Nothing here has been changed for you.</li>
+      <li><b>Notes from translators</b> (orange “note” tag) are sent from the editor with “Note to the author”. They appear here at once, with the translator’s language but without their name.</li>
     </ul>
   </div>
   <div class="summary" id="summary"></div>
@@ -82,8 +86,9 @@
 </footer>
 
 <script src="../js/theme.js"></script>
+<script src="../js/supabase-config.js"></script>
 <script>
-/* The list lives in translations/source-issues.json; this page only shows it. */
+/* The list lives in translations/source-issues.json; notes from translators come live from Supabase. */
 (async function () {
   theme.init && theme.init();
   const COUNTRY = { hr: 'Croatia', is: 'Iceland', nl: 'Netherlands', pt: 'Portugal', tr: 'Türkiye' };
@@ -91,7 +96,16 @@
   const get = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
 
   const [data, index] = await Promise.all([get('source-issues.json'), get('../ws/worksheets.json')]);
-  const slugs = [...new Set(data.issues.map(i => i.worksheet))];
+  /* notes that translators send from the editor (Supabase, public_notes(): no names) */
+  let notes = [];
+  try {
+    const sb = await window.greenSupabase();
+    const { data: n, error } = await sb.rpc('public_notes');
+    if (!error && n) notes = n;
+  } catch (_) {}
+  const sheetCountry = s => (index.worksheets.find(w => w.slug === s) || {}).country;
+  notes = notes.filter(n => sheetCountry(n.worksheet)).map(n => Object.assign(n, { country: sheetCountry(n.worksheet) }));
+  const slugs = [...new Set([...data.issues.map(i => i.worksheet), ...notes.map(n => n.worksheet)])];
   const en = {}, content = {};
   await Promise.all(slugs.map(async s => {
     [en[s], content[s]] = await Promise.all([get(`../ws/${s}/lang/en.json`), get(`../ws/${s}/content.json`)]);
@@ -99,18 +113,29 @@
   const title = s => (index.worksheets.find(w => w.slug === s) || { title: {} }).title.en || s;
   const file = s => content[s] && content[s].source && content[s].source.file ? content[s].source.file.split('/').pop() : '';
 
-  const open = data.issues.filter(i => i.status !== 'fixed').length;
+  const open = data.issues.filter(i => i.status !== 'fixed').length + notes.filter(n => !n.resolved).length;
   document.getElementById('lede').textContent =
-    `${data.issues.length} problems in ${slugs.length} worksheets — ${open} still open. Last updated ${data.updated}.`;
+    `${data.issues.length} problems found by our checks and ${notes.length} notes from translators, in ${slugs.length} worksheets — ${open} still open. List updated ${data.updated}; notes appear live.`;
+
+  const LANG = { is: 'Icelandic', pt: 'Portuguese', hr: 'Croatian', tr: 'Turkish', nl: 'Dutch' };
+  const day = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const noteHtml = (s, n) => `<div class="issue note${n.resolved ? ' fixed' : ''}">
+            <div><div class="tag note" title="Sent by a translator from the editor">note</div>${n.resolved ? '<div class="tag done">resolved</div>' : ''}</div>
+            <div>
+              ${n.key && en[s] && en[s][n.key] ? `<div class="quote">“${esc(en[s][n.key])}” <code>${esc(n.key)}</code></div>` : ''}
+              <div class="problem">${esc(n.body)}</div>
+              <div class="who">${n.lang && LANG[n.lang] ? `<img src="../img/flags/${n.lang}.svg" alt=""> ${LANG[n.lang]} translator` : 'Translator'} · ${day(n.created_at)}</div>
+            </div></div>`;
 
   let filter = 'all';
-  const countries = [...new Set(data.issues.map(i => i.country))];
+  const countries = [...new Set([...data.issues.map(i => i.country), ...notes.map(n => n.country)])];
+  const count = c => data.issues.filter(i => i.country === c).length + notes.filter(n => n.country === c).length;
   function render() {
     document.getElementById('summary').innerHTML =
-      `<button class="topic-btn${filter === 'all' ? ' active' : ''}" data-c="all">All countries (${data.issues.length})</button>` +
-      countries.map(c => `<button class="topic-btn${filter === c ? ' active' : ''}" data-c="${c}"><img src="../img/flags/${c}.svg" alt=""> ${COUNTRY[c]} (${data.issues.filter(i => i.country === c).length})</button>`).join('');
+      `<button class="topic-btn${filter === 'all' ? ' active' : ''}" data-c="all">All countries (${data.issues.length + notes.length})</button>` +
+      countries.map(c => `<button class="topic-btn${filter === c ? ' active' : ''}" data-c="${c}"><img src="../img/flags/${c}.svg" alt=""> ${COUNTRY[c]} (${count(c)})</button>`).join('');
     document.getElementById('list').innerHTML = countries.filter(c => filter === 'all' || filter === c).map(c => {
-      const sheets = [...new Set(data.issues.filter(i => i.country === c).map(i => i.worksheet))];
+      const sheets = [...new Set([...data.issues.filter(i => i.country === c).map(i => i.worksheet), ...notes.filter(n => n.country === c).map(n => n.worksheet)])];
       return `<section class="country"><h2><img src="../img/flags/${c}.svg" alt=""> ${COUNTRY[c]}</h2>` +
         sheets.map(s => `<div class="sheet">
           <div class="sheet-head"><div><h3>${esc(title(s))}</h3><div class="file">${esc(file(s))}</div></div>
@@ -121,7 +146,8 @@
               ${en[s] && en[s][i.key] ? `<div class="quote">“${esc(en[s][i.key])}” <code>${i.key}</code></div>` : ''}
               <div class="problem">${esc(i.problem)}</div>
               <div class="fix">${esc(i.fix)}</div>
-            </div></div>`).join('') + '</div>').join('') + '</section>';
+            </div></div>`).join('') +
+          notes.filter(n => n.worksheet === s).map(n => noteHtml(s, n)).join('') + '</div>').join('') + '</section>';
     }).join('');
   }
   document.addEventListener('click', e => {
