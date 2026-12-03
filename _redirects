@@ -1,8 +1,8 @@
 # Netlify redirects. The query string (?token_hash=…) is kept.
-# Safety net for sign-in emails sent with a template that doubled the path,
-# and for the broken ":splat" link sent out once.
+# Safety net for sign-in emails sent with a template that doubled the path.
+# Never add a rule like /translations/:name — ":name" is a placeholder and
+# would catch every page under /translations/.
 /translations//translations/*   /translations/   301!
 /translations/translations/*    /translations/   301!
 /translations//translations     /translations/   301!
 /translations/translations      /translations/   301!
-/translations/:splat            /translations/   301!
