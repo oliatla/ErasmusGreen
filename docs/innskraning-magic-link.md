@@ -82,8 +82,17 @@ les í texta póstsins (Supabase leyfir ekki Reply-To).
      `http://localhost:3000` → hlekkurinn vísar á localhost. (Gerðist hjá okkur.)
 5. **Authentication → Rate Limits:** hækka „emails per hour“ (t.d. 100) — aðeins hægt eftir að SMTP er komið inn.
 6. **Authentication → Emails → Templates:** sama efni í *Confirm signup* og *Magic Link*
-   (nýir notendur fá það fyrra). Hlekkurinn er `{{ .ConfirmationURL }}`. Sjá sniðmátið í
+   (nýir notendur fá það fyrra). Sjá sniðmátið í
    [Green/translations-setup.md](Green/translations-setup.md), kafla 2.5.
+   **Hlekkurinn á að fara á okkar lén, ekki supabase.co:**
+   `{{ .SiteURL }}/translations/?token_hash={{ .TokenHash }}&type=email`
+   (ekki `{{ .ConfirmationURL }}`). Síðan les `token_hash` og kallar á
+   `sb.auth.verifyOtp({ token_hash, type: 'email' })`, hreinsar svo slóðina.
+   Tveir kostir: (a) pósturinn er trúverðugri þegar hlekkurinn er á sama léni og sendandinn,
+   (b) póstskannar skóla (t.d. Microsoft Safe Links) opna hlekkinn til að athuga hann — áður
+   eyddu þeir einnota hlekknum (`otp_expired`); núna opna þeir bara síðuna, sem keyrir ekki
+   JavaScript hjá þeim, svo hlekkurinn lifir. `type=email` gildir bæði fyrir *Magic Link* og
+   *Confirm signup*. Settu kóðann í loftið **á undan** sniðmátinu; gamli hlekkurinn virkar áfram.
 7. **Project Settings → API:** Project URL og *publishable/anon* lykill fara í kóðann
    (opinber). *Secret/service_role* fer aldrei í vafra eða git.
 8. **GitHub-tenging** (Project Settings → Integrations → GitHub): repo + mappa `supabase` +

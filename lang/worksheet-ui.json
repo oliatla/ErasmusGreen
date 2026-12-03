@@ -203,7 +203,8 @@
       "deleted": "Your account has been deleted. Thank you for your help!",
       "issuesLink": "Problems found in the English source texts →",
       "privacyAgain": "read again",
-      "tutorial": "Step-by-step guide with pictures"
+      "tutorial": "Step-by-step guide with pictures",
+      "linkExpired": "This sign-in link has already been used or has expired. Ask for a new one below — always use the newest email."
     },
     "download": "⬇ Word",
     "downloadTip": "Download this worksheet as a Word document",
@@ -490,7 +491,8 @@
       "deleted": "Aðgangi þínum hefur verið eytt. Takk fyrir hjálpina!",
       "issuesLink": "Villur sem fundust í enska frumtextanum →",
       "privacyAgain": "lesa aftur",
-      "tutorial": "Leiðbeiningar skref fyrir skref, með myndum (á ensku)"
+      "tutorial": "Leiðbeiningar skref fyrir skref, með myndum (á ensku)",
+      "linkExpired": "Þessi innskráningarhlekkur hefur þegar verið notaður eða er útrunninn. Biddu um nýjan hér fyrir neðan og notaðu alltaf nýjasta póstinn."
     },
     "download": "⬇ Word",
     "downloadTip": "Sækja blaðið sem Word-skjal",
@@ -777,7 +779,8 @@
       "deleted": "A sua conta foi apagada. Obrigado pela sua ajuda!",
       "issuesLink": "Problemas encontrados nos textos originais em inglês →",
       "privacyAgain": "ler novamente",
-      "tutorial": "Guia passo a passo com imagens (em inglês)"
+      "tutorial": "Guia passo a passo com imagens (em inglês)",
+      "linkExpired": "Esta ligação de acesso já foi usada ou expirou. Peça uma nova abaixo e use sempre o email mais recente."
     },
     "download": "⬇ Word",
     "downloadTip": "Descarregar esta ficha como documento Word",
@@ -1064,7 +1067,8 @@
       "deleted": "Vaš je račun izbrisan. Hvala na pomoći!",
       "issuesLink": "Pogreške pronađene u engleskim izvornim tekstovima →",
       "privacyAgain": "pročitaj ponovno",
-      "tutorial": "Vodič korak po korak sa slikama (na engleskom)"
+      "tutorial": "Vodič korak po korak sa slikama (na engleskom)",
+      "linkExpired": "Ova poveznica za prijavu već je iskorištena ili je istekla. Zatražite novu u nastavku i uvijek koristite najnoviju e-poruku."
     },
     "download": "⬇ Word",
     "downloadTip": "Preuzmi ovaj radni list kao Word dokument",
@@ -1351,7 +1355,8 @@
       "deleted": "Hesabınız silindi. Yardımınız için teşekkürler!",
       "issuesLink": "İngilizce kaynak metinlerde bulunan sorunlar →",
       "privacyAgain": "yeniden oku",
-      "tutorial": "Resimli adım adım kılavuz (İngilizce)"
+      "tutorial": "Resimli adım adım kılavuz (İngilizce)",
+      "linkExpired": "Bu giriş bağlantısı zaten kullanılmış veya süresi dolmuş. Aşağıdan yenisini isteyin ve her zaman en yeni e-postayı kullanın."
     },
     "download": "⬇ Word",
     "downloadTip": "Bu çalışma yaprağını Word belgesi olarak indir",
@@ -1638,7 +1643,8 @@
       "deleted": "Je account is verwijderd. Bedankt voor je hulp!",
       "issuesLink": "Problemen gevonden in de Engelse brontekst →",
       "privacyAgain": "opnieuw lezen",
-      "tutorial": "Stapsgewijze handleiding met afbeeldingen (in het Engels)"
+      "tutorial": "Stapsgewijze handleiding met afbeeldingen (in het Engels)",
+      "linkExpired": "Deze inloglink is al gebruikt of verlopen. Vraag hieronder een nieuwe aan en gebruik altijd de nieuwste e-mail."
     },
     "download": "⬇ Word",
     "downloadTip": "Dit werkblad downloaden als Word-document",

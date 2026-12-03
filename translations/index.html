@@ -94,7 +94,7 @@
   const NAMES = { is: 'Íslenska', pt: 'Português', hr: 'Hrvatski', tr: 'Türkçe', nl: 'Nederlands' };
   const STORAGE_KEY = 'green-ws-lang';
   const params = new URLSearchParams(location.search);
-  const next = params.get('next');
+  let next = params.get('next');
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let lang = (() => { try { return params.get('lang') || localStorage.getItem(STORAGE_KEY) || 'en'; } catch (_) { return 'en'; } })();
@@ -124,9 +124,21 @@
   const error = err => `<p class="msg err">${esc(ui('trans.error'))} ${esc(err.message || err)}</p>`;
   let sb, session = null, me = null, data = null;
 
+  /* The sign-in email links to this page (green.rafdeild.com), not to supabase.co:
+     ?token_hash=…&type=email is verified here. Mail scanners that open the link
+     do not run JavaScript, so they cannot use up the one-time link. */
+  let linkFailed = /error_code=otp_expired|error=access_denied/.test(location.hash);
   try {
     sb = await window.greenSupabase();
+    const tokenHash = params.get('token_hash');
+    if (tokenHash) {
+      const { error: vErr } = await sb.auth.verifyOtp({ token_hash: tokenHash, type: params.get('type') || 'email' });
+      if (vErr) linkFailed = true;
+      try { next = next || localStorage.getItem('green-tr-next'); localStorage.removeItem('green-tr-next'); } catch (_) {}
+    }
+    if (tokenHash || linkFailed) history.replaceState(null, '', location.pathname + (params.get('lang') ? `?lang=${encodeURIComponent(params.get('lang'))}` : ''));
     ({ data: { session } } = await sb.auth.getSession());
+    if (session) linkFailed = false;
   } catch (e) { main.innerHTML = error(e); return; }
 
   async function loadMe() {
@@ -160,6 +172,7 @@
     let agreed = false;
     try { agreed = !!localStorage.getItem('green-tr-consent'); } catch (_) {}
     main.innerHTML = `<form class="box" id="f">
+        ${linkFailed ? `<p class="msg err">⚠ ${esc(ui('trans.linkExpired'))}</p>` : ''}
         <div class="privacy" id="privacy-step">
           <h3>🔒 ${esc(ui('trans.privacyTitle'))}</h3>
           <ul>${(ui('trans.privacy') || []).map(s => `<li>${esc(s)}</li>`).join('')}</ul>
@@ -203,6 +216,7 @@
       const btn = e.target.querySelector('button');
       btn.disabled = true;
       const back = location.origin + location.pathname + (next ? `?next=${encodeURIComponent(next)}` : '');
+      try { next ? localStorage.setItem('green-tr-next', next) : localStorage.removeItem('green-tr-next'); } catch (_) {}
       const { error: err } = await sb.auth.signInWithOtp({ email: $('email').value.trim(), options: { emailRedirectTo: back } });
       e.target.insertAdjacentHTML('beforeend', err ? error(err) : `<p class="msg">✉️ ${esc(ui('trans.sent'))}</p>`);
       if (err) btn.disabled = false;
