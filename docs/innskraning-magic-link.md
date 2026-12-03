@@ -85,8 +85,10 @@ les í texta póstsins (Supabase leyfir ekki Reply-To).
    (nýir notendur fá það fyrra). Sjá sniðmátið í
    [Green/translations-setup.md](Green/translations-setup.md), kafla 2.5.
    **Hlekkurinn á að fara á okkar lén, ekki supabase.co:**
-   `{{ .SiteURL }}/translations/?token_hash={{ .TokenHash }}&type=email`
-   (ekki `{{ .ConfirmationURL }}`). Síðan les `token_hash` og kallar á
+   `{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=email`
+   (ekki `{{ .ConfirmationURL }}`). Hér er Site URL `https://green.rafdeild.com/translations`,
+   svo **ekki** bæta `/translations` aftan við — þá kemur það tvisvar (gerðist hjá okkur).
+   Hlekkurinn þarf að enda á síðunni sem kallar á `verifyOtp`. Síðan les `token_hash` og kallar á
    `sb.auth.verifyOtp({ token_hash, type: 'email' })`, hreinsar svo slóðina.
    Tveir kostir: (a) pósturinn er trúverðugri þegar hlekkurinn er á sama léni og sendandinn,
    (b) póstskannar skóla (t.d. Microsoft Safe Links) opna hlekkinn til að athuga hann — áður

@@ -1,0 +1,4 @@
+# Netlify redirects. The query string (?token_hash=…) is kept.
+# Safety net for sign-in emails sent with a template that doubled the path.
+/translations//translations/*   /translations/:splat   301!
+/translations/translations/*    /translations/:splat   301!
